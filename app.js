@@ -56,7 +56,10 @@ gates.forEach((gate, index) => {
   navButton.className = "mobile-gate-nav__button";
   navButton.textContent = gate.roman;
   navButton.setAttribute("aria-label", `${gate.roman}. ${gate.title}`);
-  navButton.addEventListener("click", () => focusGate(index));
+  navButton.addEventListener("click", () => {
+    if (isMobileTemple()) focusGate(index);
+    else handleGateChoice(index);
+  });
   mobileGateNav.appendChild(navButton);
 });
 
