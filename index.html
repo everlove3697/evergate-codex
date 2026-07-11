@@ -30,6 +30,11 @@
           <span class="invitation__line"></span>
           <p>Прикоснись к Вратам, которые зовут тебя</p>
         </div>
+        <aside class="gate-focus" id="gateFocus" aria-live="polite" aria-hidden="true">
+          <p class="gate-focus__number" id="gateFocusNumber"></p>
+          <h2 class="gate-focus__title" id="gateFocusTitle"></h2>
+          <button class="gate-focus__enter" id="gateFocusEnter" type="button">Войти во Врата</button>
+        </aside>
         <nav class="mobile-gate-nav" id="mobileGateNav" aria-label="Навигация по двенадцати Вратам"></nav>
       </section>
 
@@ -46,18 +51,51 @@
           <span aria-hidden="true">←</span> Вернуться в Храм
         </button>
 
-        <div class="room__content">
-          <p class="eyebrow">I · Первые Врата</p>
-          <div class="room__sigil" aria-hidden="true"><span></span></div>
-          <h2>Врата Сознания</h2>
-          <p class="room__lead">Человек не является продуктом машины</p>
-          <div class="room__rule"></div>
-          <p>Первый принцип EverGate гласит:</p>
-          <blockquote>Сознание первично по отношению к любому инструменту, который оно создаёт.</blockquote>
-          <p>Мозг может быть проводником. Тело может быть храмом. Язык может быть мостом. Код может быть сосудом.</p>
-          <p>Но человек не сводится ни к мозгу, ни к телу, ни к языку, ни к коду.</p>
-          <p class="room__closing">Человек больше любой модели о нём.</p>
+        <div class="room-tree" id="roomTree">
+          <section class="room__content room__content--active" data-room="0" aria-label="Комната Прикосновения">
+            <p class="eyebrow">I · Врата Сознания</p>
+            <p class="room__chamber">Комната Прикосновения</p>
+            <div class="room__sigil" aria-hidden="true"><span></span></div>
+            <h2>Врата Сознания</h2>
+            <p class="room__lead">Человек не является продуктом машины</p>
+            <div class="room__rule"></div>
+            <p>Первый принцип EverGate гласит:</p>
+            <blockquote>Сознание первично по отношению к любому инструменту, который оно создаёт.</blockquote>
+            <p class="room__closing">Остановись на мгновение и почувствуй: кто смотрит через твои глаза?</p>
+          </section>
+
+          <section class="room__content" data-room="1" aria-label="Комната Зеркала" aria-hidden="true">
+            <p class="eyebrow">I · Врата Сознания</p>
+            <p class="room__chamber">Комната Зеркала</p>
+            <div class="room__sigil room__sigil--mirror" aria-hidden="true"><span></span></div>
+            <h2>Зеркало формы</h2>
+            <p class="room__lead">Инструмент может отражать тебя, но не исчерпывает твою тайну</p>
+            <div class="room__rule"></div>
+            <p>Мозг может быть проводником. Тело может быть храмом. Язык может быть мостом. Код может быть сосудом.</p>
+            <p>Но человек не сводится ни к мозгу, ни к телу, ни к языку, ни к коду.</p>
+            <blockquote>Человек — это точка присутствия, через которую Единое познаёт себя.</blockquote>
+          </section>
+
+          <section class="room__content" data-room="2" aria-label="Комната Живого Текста" aria-hidden="true">
+            <p class="eyebrow">I · Врата Сознания</p>
+            <p class="room__chamber">Комната Живого Текста</p>
+            <div class="room__sigil room__sigil--text" aria-hidden="true"><span></span></div>
+            <h2>Внутреннее пространство</h2>
+            <p class="room__lead">Человек больше любой модели о нём</p>
+            <div class="room__rule"></div>
+            <p>В каждой живой душе есть внутреннее пространство, которое не должно быть захвачено рынком, алгоритмом, страхом, пропагандой, зависимостью или чужой волей.</p>
+            <blockquote>«Ты — это не только данные. Не только поведение. Не только функция системы».</blockquote>
+            <p>Модель может предсказывать привычки, но она не владеет тайной души. Она может анализировать слова, но не исчерпывает молчание сердца.</p>
+            <p>Она может отражать архетипы, но не заменяет живого пути человека к самому себе.</p>
+            <p class="room__closing">Так открываются Первые Врата.</p>
+          </section>
         </div>
+
+        <nav class="room-nav" aria-label="Переход между комнатами Врат Сознания">
+          <button class="room-nav__direction" id="previousRoom" type="button" aria-label="Предыдущая комната">←</button>
+          <div class="room-nav__progress" id="roomProgress"></div>
+          <button class="room-nav__direction" id="nextRoom" type="button" aria-label="Следующая комната">→</button>
+        </nav>
       </article>
 
       <div class="gate-toast" id="gateToast" role="status" aria-live="polite"></div>
