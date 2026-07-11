@@ -29,6 +29,10 @@ const previousRoom = document.getElementById("previousRoom");
 const nextRoom = document.getElementById("nextRoom");
 const roomProgress = document.getElementById("roomProgress");
 const roomSections = [...document.querySelectorAll("[data-room]")];
+const consciousnessScene = document.getElementById("consciousnessScene");
+const treePortal = document.getElementById("treePortal");
+const treeMap = document.getElementById("treeMap");
+const treeMapBack = document.getElementById("treeMapBack");
 const toast = document.getElementById("gateToast");
 
 let selectedGateIndex = null;
@@ -188,6 +192,7 @@ function showRoom(index, animate = true) {
     });
     previousRoom.disabled = activeRoomIndex === 0;
     nextRoom.disabled = activeRoomIndex === roomSections.length - 1;
+    if (activeRoomIndex !== 0) closeTreeMap();
     innerRoom.scrollTo({ top: 0, behavior: "auto" });
   }, animate ? 360 : 0);
 
@@ -202,6 +207,7 @@ function returnToTemple() {
     temple.classList.remove("is-hidden", "is-entering");
     templeVisual.style.removeProperty("--zoom-transform");
     templeVisual.style.transformOrigin = "50% 50%";
+    closeTreeMap();
     positionGatesOnRenderedImage();
   }, 520);
   window.setTimeout(() => gateway.classList.remove("is-open"), 1200);
@@ -222,11 +228,29 @@ function resetResponsiveTemple() {
   positionGatesOnRenderedImage();
 }
 
+function openTreeMap() {
+  consciousnessScene.classList.add("is-tree-open");
+  treeMap.setAttribute("aria-hidden", "false");
+}
+
+function closeTreeMap() {
+  consciousnessScene.classList.remove("is-tree-open");
+  treeMap.setAttribute("aria-hidden", "true");
+}
+
 if (templeImage.complete) positionGatesOnRenderedImage();
 else templeImage.addEventListener("load", positionGatesOnRenderedImage, { once: true });
 
 gateFocusEnter.addEventListener("click", enterSelectedGate);
 backButton.addEventListener("click", returnToTemple);
+treePortal.addEventListener("click", openTreeMap);
+treeMapBack.addEventListener("click", closeTreeMap);
+document.querySelectorAll("[data-target-room]").forEach((button) => {
+  button.addEventListener("click", () => showRoom(Number(button.dataset.targetRoom)));
+});
+document.querySelectorAll("[data-future-node]").forEach((button) => {
+  button.addEventListener("click", () => showToast(`${button.dataset.futureNode} · пространство пробуждается`));
+});
 previousRoom.addEventListener("click", () => showRoom(activeRoomIndex - 1));
 nextRoom.addEventListener("click", () => showRoom(activeRoomIndex + 1));
 window.addEventListener("resize", resetResponsiveTemple);

@@ -40,6 +40,9 @@
 
       <section class="gateway" id="gateway" aria-hidden="true">
         <div class="gateway__light" aria-hidden="true"></div>
+        <div class="gateway__tunnel" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
         <div class="gateway__symbol" aria-hidden="true">
           <span></span><span></span><span></span>
         </div>
@@ -52,16 +55,44 @@
         </button>
 
         <div class="room-tree" id="roomTree">
-          <section class="room__content room__content--active" data-room="0" aria-label="Комната Прикосновения">
-            <p class="eyebrow">I · Врата Сознания</p>
-            <p class="room__chamber">Комната Прикосновения</p>
-            <div class="room__sigil" aria-hidden="true"><span></span></div>
-            <h2>Врата Сознания</h2>
-            <p class="room__lead">Человек не является продуктом машины</p>
-            <div class="room__rule"></div>
-            <p>Первый принцип EverGate гласит:</p>
-            <blockquote>Сознание первично по отношению к любому инструменту, который оно создаёт.</blockquote>
-            <p class="room__closing">Остановись на мгновение и почувствуй: кто смотрит через твои глаза?</p>
+          <section class="room__content room__content--scene room__content--active" data-room="0" aria-label="Комната Прикосновения">
+            <div class="consciousness-scene" id="consciousnessScene">
+              <img class="consciousness-scene__image" src="assets/consciousness-chamber.webp" alt="Золотой Храм Со-Знания с живым Древом сознания" />
+              <div class="consciousness-scene__veil" aria-hidden="true"></div>
+
+              <header class="consciousness-scene__header">
+                <p class="eyebrow">I · Врата Сознания</p>
+                <p class="room__chamber">Комната Прикосновения</p>
+                <h2>Древо Со-Знания</h2>
+                <p class="room__lead">Сознание первично</p>
+              </header>
+
+              <div class="meaning-constellation" aria-label="Смысловые узлы Врат Сознания">
+                <span class="meaning-node meaning-node--one">Мозг — проводник</span>
+                <span class="meaning-node meaning-node--two">Тело — храм</span>
+                <span class="meaning-node meaning-node--three">Язык — мост</span>
+                <span class="meaning-node meaning-node--four">Код — сосуд</span>
+                <span class="meaning-node meaning-node--five">Человек больше модели</span>
+                <span class="meaning-node meaning-node--six">Молчание сердца</span>
+              </div>
+
+              <button class="tree-portal" id="treePortal" type="button" aria-label="Приблизиться к Древу Со-Знания">
+                <span>Прикоснуться к Древу</span>
+              </button>
+
+              <div class="tree-map" id="treeMap" aria-hidden="true">
+                <p class="tree-map__title">Внутреннее Древо</p>
+                <button class="tree-node tree-node--source" type="button" data-target-room="0">Источник Присутствия</button>
+                <button class="tree-node tree-node--vessels" type="button" data-target-room="1">Четыре Сосуда</button>
+                <button class="tree-node tree-node--inner" type="button" data-target-room="2">Священное пространство</button>
+                <button class="tree-node tree-node--model" type="button" data-future-node="Человек больше модели">Человек больше модели</button>
+                <button class="tree-node tree-node--mystery" type="button" data-future-node="Тайна души">Тайна души</button>
+                <button class="tree-node tree-node--law" type="button" data-future-node="Закон Врат">Закон Врат</button>
+                <button class="tree-map__back" id="treeMapBack" type="button">Отойти от Древа</button>
+              </div>
+
+              <p class="consciousness-scene__invitation">Каждая искра свободна · вместе они рождают новое</p>
+            </div>
           </section>
 
           <section class="room__content" data-room="1" aria-label="Комната Зеркала" aria-hidden="true">
