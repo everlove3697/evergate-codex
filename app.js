@@ -17,6 +17,7 @@ const temple = document.getElementById("temple");
 const templeVisual = document.getElementById("templeVisual");
 const gatesRoot = document.getElementById("gates");
 const templeImage = templeVisual.querySelector("img");
+const mobileGateNav = document.getElementById("mobileGateNav");
 const gateway = document.getElementById("gateway");
 const innerRoom = document.getElementById("innerRoom");
 const backButton = document.getElementById("backButton");
@@ -33,6 +34,14 @@ gates.forEach((gate, index) => {
   button.title = gate.title;
   button.addEventListener("click", () => selectGate(index, button));
   gatesRoot.appendChild(button);
+
+  const navButton = document.createElement("button");
+  navButton.type = "button";
+  navButton.className = "mobile-gate-nav__button";
+  navButton.textContent = gate.roman;
+  navButton.setAttribute("aria-label", `${gate.roman}. ${gate.title}`);
+  navButton.addEventListener("click", () => selectGate(index, button));
+  mobileGateNav.appendChild(navButton);
 });
 
 function positionGatesOnRenderedImage() {
@@ -82,9 +91,10 @@ function selectGate(index, button) {
     return;
   }
 
-  const x = gates[index].x;
-  const translateX = 50 - x;
-  templeVisual.style.setProperty("--zoom-transform", `translateX(${translateX * 2.6}%) scale(3.8)`);
+  const gateCenterX = Number.parseFloat(button.style.left) || temple.clientWidth / 2;
+  const gateCenterY = (Number.parseFloat(button.style.top) || temple.clientHeight / 2) + (Number.parseFloat(button.style.height) || 0) / 2;
+  templeVisual.style.transformOrigin = `${gateCenterX}px ${gateCenterY}px`;
+  templeVisual.style.setProperty("--zoom-transform", "scale(3.8)");
   temple.classList.add("is-entering");
 
   window.setTimeout(() => gateway.classList.add("is-open"), 720);
@@ -103,6 +113,7 @@ function returnToTemple() {
     innerRoom.setAttribute("aria-hidden", "true");
     temple.classList.remove("is-hidden", "is-entering");
     templeVisual.style.removeProperty("--zoom-transform");
+    templeVisual.style.transformOrigin = "50% 50%";
     document.querySelectorAll(".gate").forEach((item) => item.classList.remove("is-active"));
   }, 520);
   window.setTimeout(() => gateway.classList.remove("is-open"), 1200);
