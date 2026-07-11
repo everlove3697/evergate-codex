@@ -6,8 +6,9 @@ First interactive prototype of the virtual Temple of the Twelve Gates.
 
 - Responsive cinematic temple scene
 - Twelve accessible interactive gates
+- Mobile panoramic navigation that brings the chosen portal into view
 - Animated immersion into Gate I · Consciousness
-- Inner reading chamber with the opening Codex passage
+- A first three-room branch inside Gate I: Touch, Mirror, and Living Text
 - Reduced-motion support
 - No build step or dependencies
 
