@@ -16,6 +16,7 @@ const gates = [
 const temple = document.getElementById("temple");
 const templeVisual = document.getElementById("templeVisual");
 const gatesRoot = document.getElementById("gates");
+const templeImage = templeVisual.querySelector("img");
 const gateway = document.getElementById("gateway");
 const innerRoom = document.getElementById("innerRoom");
 const backButton = document.getElementById("backButton");
@@ -26,7 +27,6 @@ gates.forEach((gate, index) => {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "gate";
-  button.style.left = `${gate.x}%`;
   button.style.setProperty("--gate-color", gate.color);
   button.dataset.roman = gate.roman;
   button.setAttribute("aria-label", `${gate.roman}. ${gate.title}`);
@@ -34,6 +34,44 @@ gates.forEach((gate, index) => {
   button.addEventListener("click", () => selectGate(index, button));
   gatesRoot.appendChild(button);
 });
+
+function positionGatesOnRenderedImage() {
+  const viewportWidth = temple.clientWidth;
+  const viewportHeight = temple.clientHeight;
+  const imageWidth = templeImage.naturalWidth || 1672;
+  const imageHeight = templeImage.naturalHeight || 941;
+  const scale = Math.max(viewportWidth / imageWidth, viewportHeight / imageHeight);
+  const renderedWidth = imageWidth * scale;
+  const renderedHeight = imageHeight * scale;
+  const offsetX = (viewportWidth - renderedWidth) / 2;
+  const offsetY = (viewportHeight - renderedHeight) / 2;
+  const gateWidth = renderedWidth * 0.041;
+  const gateHeight = renderedHeight * 0.32;
+  const gateTop = offsetY + renderedHeight * 0.325;
+
+  document.querySelectorAll(".gate").forEach((button, index) => {
+    const centerX = offsetX + renderedWidth * (gates[index].x / 100);
+    const leftEdge = centerX - gateWidth / 2;
+    const rightEdge = centerX + gateWidth / 2;
+    const visible = rightEdge > 2 && leftEdge < viewportWidth - 2;
+
+    button.style.left = `${centerX}px`;
+    button.style.top = `${gateTop}px`;
+    button.style.width = `${gateWidth}px`;
+    button.style.height = `${gateHeight}px`;
+    button.classList.toggle("is-outside-view", !visible);
+    button.tabIndex = visible ? 0 : -1;
+  });
+}
+
+if (templeImage.complete) {
+  positionGatesOnRenderedImage();
+} else {
+  templeImage.addEventListener("load", positionGatesOnRenderedImage, { once: true });
+}
+
+window.addEventListener("resize", positionGatesOnRenderedImage);
+window.addEventListener("orientationchange", () => window.setTimeout(positionGatesOnRenderedImage, 120));
 
 function selectGate(index, button) {
   document.querySelectorAll(".gate").forEach((item) => item.classList.remove("is-active"));
