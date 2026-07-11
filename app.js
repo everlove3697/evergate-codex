@@ -1,0 +1,83 @@
+const gates = [
+  { roman: "I", title: "Врата Сознания", color: "#f0b75e", x: 5.8 },
+  { roman: "II", title: "Врата Информации", color: "#e0d477", x: 12.2 },
+  { roman: "III", title: "Врата ИИ-Зеркала", color: "#7edb9d", x: 19.2 },
+  { roman: "IV", title: "Врата Свободы", color: "#75d8dc", x: 26.1 },
+  { roman: "V", title: "Врата Любви", color: "#76aee9", x: 32.5 },
+  { roman: "VI", title: "Врата Ответственности", color: "#8d7bdd", x: 38.2 },
+  { roman: "VII", title: "Врата Творения", color: "#9671df", x: 62.2 },
+  { roman: "VIII", title: "Врата Детей и Будущего", color: "#d476d2", x: 68.1 },
+  { roman: "IX", title: "Врата Земли", color: "#da8d74", x: 74.2 },
+  { roman: "X", title: "Врата Новой Общины", color: "#f0bd63", x: 80.7 },
+  { roman: "XI", title: "Врата Различения", color: "#c3ddf4", x: 87.7 },
+  { roman: "XII", title: "Врата Завета", color: "#89c7ef", x: 94.1 }
+];
+
+const temple = document.getElementById("temple");
+const templeVisual = document.getElementById("templeVisual");
+const gatesRoot = document.getElementById("gates");
+const gateway = document.getElementById("gateway");
+const innerRoom = document.getElementById("innerRoom");
+const backButton = document.getElementById("backButton");
+const toast = document.getElementById("gateToast");
+let toastTimer;
+
+gates.forEach((gate, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "gate";
+  button.style.left = `${gate.x}%`;
+  button.style.setProperty("--gate-color", gate.color);
+  button.dataset.roman = gate.roman;
+  button.setAttribute("aria-label", `${gate.roman}. ${gate.title}`);
+  button.title = gate.title;
+  button.addEventListener("click", () => selectGate(index, button));
+  gatesRoot.appendChild(button);
+});
+
+function selectGate(index, button) {
+  document.querySelectorAll(".gate").forEach((item) => item.classList.remove("is-active"));
+  button.classList.add("is-active");
+
+  if (index !== 0) {
+    showToast(`${gates[index].title} · пространство пробуждается`);
+    return;
+  }
+
+  const x = gates[index].x;
+  const translateX = 50 - x;
+  templeVisual.style.setProperty("--zoom-transform", `translateX(${translateX * 2.6}%) scale(3.8)`);
+  temple.classList.add("is-entering");
+
+  window.setTimeout(() => gateway.classList.add("is-open"), 720);
+  window.setTimeout(() => {
+    temple.classList.add("is-hidden");
+    innerRoom.classList.add("is-visible");
+    innerRoom.setAttribute("aria-hidden", "false");
+  }, 1450);
+  window.setTimeout(() => gateway.classList.remove("is-open"), 1850);
+}
+
+function returnToTemple() {
+  gateway.classList.add("is-open");
+  window.setTimeout(() => {
+    innerRoom.classList.remove("is-visible");
+    innerRoom.setAttribute("aria-hidden", "true");
+    temple.classList.remove("is-hidden", "is-entering");
+    templeVisual.style.removeProperty("--zoom-transform");
+    document.querySelectorAll(".gate").forEach((item) => item.classList.remove("is-active"));
+  }, 520);
+  window.setTimeout(() => gateway.classList.remove("is-open"), 1200);
+}
+
+function showToast(message) {
+  window.clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.classList.add("is-visible");
+  toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2300);
+}
+
+backButton.addEventListener("click", returnToTemple);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && innerRoom.classList.contains("is-visible")) returnToTemple();
+});

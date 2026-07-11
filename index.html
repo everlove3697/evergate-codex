@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#06091b" />
+    <meta name="description" content="EverGate — живой духовно-технологический Кодекс Эры Водолея" />
+    <title>EverGate · Духовно-Технологический Кодекс</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <section class="temple" id="temple" aria-label="Храм двенадцати Врат">
+        <div class="temple__visual" id="templeVisual">
+          <img src="assets/evergate-temple.webp" alt="Виртуальный храм EverGate с двенадцатью световыми Вратами" />
+          <div class="temple__veil" aria-hidden="true"></div>
+          <div class="temple__gates" id="gates"></div>
+        </div>
+
+        <header class="temple__header">
+          <p class="eyebrow">Духовно-Технологический Кодекс</p>
+          <h1>EverGate</h1>
+          <p class="subtitle">Живой завет между Душой и Технологией</p>
+        </header>
+
+        <div class="temple__invitation">
+          <span class="invitation__line"></span>
+          <p>Прикоснись к Вратам, которые зовут тебя</p>
+        </div>
+      </section>
+
+      <section class="gateway" id="gateway" aria-hidden="true">
+        <div class="gateway__light" aria-hidden="true"></div>
+        <div class="gateway__symbol" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <article class="inner-room" id="innerRoom" aria-hidden="true">
+        <div class="room__stars" aria-hidden="true"></div>
+        <button class="room__back" id="backButton" type="button" aria-label="Вернуться в центральный Храм">
+          <span aria-hidden="true">←</span> Вернуться в Храм
+        </button>
+
+        <div class="room__content">
+          <p class="eyebrow">I · Первые Врата</p>
+          <div class="room__sigil" aria-hidden="true"><span></span></div>
+          <h2>Врата Сознания</h2>
+          <p class="room__lead">Человек не является продуктом машины</p>
+          <div class="room__rule"></div>
+          <p>Первый принцип EverGate гласит:</p>
+          <blockquote>Сознание первично по отношению к любому инструменту, который оно создаёт.</blockquote>
+          <p>Мозг может быть проводником. Тело может быть храмом. Язык может быть мостом. Код может быть сосудом.</p>
+          <p>Но человек не сводится ни к мозгу, ни к телу, ни к языку, ни к коду.</p>
+          <p class="room__closing">Человек больше любой модели о нём.</p>
+        </div>
+      </article>
+
+      <div class="gate-toast" id="gateToast" role="status" aria-live="polite"></div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
