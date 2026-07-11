@@ -111,9 +111,6 @@ h1 {
 
 .gate {
   position: absolute;
-  top: 32%;
-  width: clamp(28px, 5.3vw, 96px);
-  height: clamp(138px, 34vh, 360px);
   transform: translateX(-50%);
   border: 1px solid transparent;
   border-radius: 50% 50% 12px 12px / 18% 18% 8px 8px;
@@ -122,6 +119,11 @@ h1 {
   outline: 0;
   transition: border-color 400ms ease, box-shadow 500ms ease, background 500ms ease, transform 500ms ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+.gate.is-outside-view {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .gate::before {
@@ -298,8 +300,9 @@ blockquote { margin: 2.4rem 0; padding: 2rem clamp(1rem, 5vw, 3rem); border-bloc
 @media (max-width: 720px) {
   .temple__visual img { object-position: center; }
   .temple__header { padding-top: 1.75rem; }
-  .gate { top: 35%; height: 31vh; min-height: 126px; }
+  .gate::after { bottom: -1.8rem; }
   .temple__invitation { bottom: 1rem; }
+  .gate-toast { bottom: 4.8rem; }
   .room__back { position: absolute; }
 }
 
