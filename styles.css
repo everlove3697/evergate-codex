@@ -172,7 +172,45 @@ h1 {
   pointer-events: none;
 }
 
-.mobile-gate-nav { display: none; }
+.mobile-gate-nav {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: 1.1rem;
+  display: flex;
+  width: min(92%, 620px);
+  transform: translateX(-50%);
+  overflow-x: auto;
+  gap: .3rem;
+  padding: .42rem;
+  border: 1px solid rgba(239,201,120,.2);
+  border-radius: 999px;
+  background: rgba(4,7,22,.72);
+  backdrop-filter: blur(14px);
+  scrollbar-width: none;
+}
+.mobile-gate-nav::-webkit-scrollbar { display: none; }
+.mobile-gate-nav__button {
+  flex: 1 0 2.35rem;
+  min-width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid rgba(239,201,120,.15);
+  border-radius: 50%;
+  background: rgba(255,255,255,.025);
+  color: rgba(255,236,185,.82);
+  font-family: "Cormorant Garamond", serif;
+  font-size: .76rem;
+  cursor: pointer;
+}
+.mobile-gate-nav__button:active,
+.mobile-gate-nav__button:focus-visible,
+.mobile-gate-nav__button.is-active {
+  border-color: rgba(255,236,185,.65);
+  background: rgba(239,201,120,.12);
+  outline: none;
+}
+
+.temple__invitation { bottom: 4.9rem; }
 
 .gate-focus { display: none; }
 
@@ -648,41 +686,12 @@ blockquote { margin: 2.4rem 0; padding: 2rem clamp(1rem, 5vw, 3rem); border-bloc
   .temple__invitation .invitation__line { display: none; }
   .temple__invitation p { font-size: .8rem; }
   .mobile-gate-nav {
-    position: absolute;
-    z-index: 8;
-    left: 50%;
     bottom: 2.55rem;
-    display: flex;
     width: min(92%, 520px);
-    transform: translateX(-50%);
-    overflow-x: auto;
-    gap: .3rem;
-    padding: .42rem;
-    border: 1px solid rgba(239,201,120,.2);
-    border-radius: 999px;
-    background: rgba(4,7,22,.72);
-    backdrop-filter: blur(14px);
-    scrollbar-width: none;
   }
-  .mobile-gate-nav::-webkit-scrollbar { display: none; }
   .mobile-gate-nav__button {
     flex: 0 0 2.35rem;
     width: 2.35rem;
-    height: 2.35rem;
-    border: 1px solid rgba(239,201,120,.15);
-    border-radius: 50%;
-    background: rgba(255,255,255,.025);
-    color: rgba(255,236,185,.82);
-    font-family: "Cormorant Garamond", serif;
-    font-size: .76rem;
-    cursor: pointer;
-  }
-  .mobile-gate-nav__button:active,
-  .mobile-gate-nav__button:focus-visible,
-  .mobile-gate-nav__button.is-active {
-    border-color: rgba(255,236,185,.65);
-    background: rgba(239,201,120,.12);
-    outline: none;
   }
   .gate-focus {
     position: absolute;
