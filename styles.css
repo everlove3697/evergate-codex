@@ -45,13 +45,14 @@ button { font: inherit; }
   height: 100%;
   object-fit: cover;
   object-position: center;
+  transition: object-position 900ms cubic-bezier(.55, 0, .2, 1);
   filter: saturate(.86) brightness(.72);
   animation: templeBreath 9s ease-in-out infinite alternate;
 }
 
 @keyframes templeBreath {
-  from { transform: scale(1.01); filter: saturate(.82) brightness(.68); }
-  to { transform: scale(1.035); filter: saturate(.94) brightness(.8); }
+  from { filter: saturate(.82) brightness(.68); }
+  to { filter: saturate(.94) brightness(.8); }
 }
 
 .temple__veil {
@@ -117,7 +118,7 @@ h1 {
   background: transparent;
   cursor: pointer;
   outline: 0;
-  transition: border-color 400ms ease, box-shadow 500ms ease, background 500ms ease, transform 500ms ease;
+  transition: left 900ms cubic-bezier(.55, 0, .2, 1), top 500ms ease, border-color 400ms ease, box-shadow 500ms ease, background 500ms ease, transform 500ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -172,6 +173,8 @@ h1 {
 }
 
 .mobile-gate-nav { display: none; }
+
+.gate-focus { display: none; }
 
 .temple__invitation p {
   margin: .65rem 0 0;
@@ -256,7 +259,10 @@ h1 {
   cursor: pointer;
 }
 
+.room-tree { position: relative; }
+
 .room__content {
+  display: none;
   position: relative;
   width: min(88%, 760px);
   margin: 0 auto;
@@ -264,16 +270,72 @@ h1 {
   text-align: center;
 }
 
+.room__content--active {
+  display: block;
+  animation: chamberReveal 700ms ease both;
+}
+
+@keyframes chamberReveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.room__chamber {
+  margin: .6rem 0 0;
+  color: rgba(247,241,226,.5);
+  font-size: .72rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
 .room__sigil { position: relative; width: 88px; height: 88px; margin: 2rem auto; border: 1px solid rgba(239,201,120,.55); transform: rotate(45deg); box-shadow: 0 0 36px rgba(239,201,120,.15); }
 .room__sigil::before, .room__sigil span { content: ""; position: absolute; inset: 19%; border: 1px solid rgba(246,230,188,.7); border-radius: 50%; }
 .room__sigil span { inset: 38%; background: var(--gold-soft); box-shadow: 0 0 22px var(--gold); }
+.room__sigil--mirror { border-radius: 50%; transform: none; }
+.room__sigil--mirror::before { border-radius: 0; transform: rotate(45deg); }
+.room__sigil--text { transform: rotate(45deg) scale(.86); }
 
 h2 { font-size: clamp(3rem, 8vw, 6.2rem); color: #f8e7b4; line-height: .95; }
 .room__lead { margin: 1rem 0 2.5rem; color: var(--gold); font-family: "Cormorant Garamond", serif; font-size: clamp(1.25rem, 3vw, 1.8rem); font-style: italic; }
 .room__rule { width: 1px; height: 78px; margin: 0 auto 2.5rem; background: linear-gradient(var(--gold), transparent); }
-.room__content > p:not(.eyebrow):not(.room__lead) { color: rgba(247,241,226,.76); font-family: "Cormorant Garamond", serif; font-size: clamp(1.22rem, 2.5vw, 1.5rem); line-height: 1.65; }
+.room__content > p:not(.eyebrow):not(.room__lead):not(.room__chamber) { color: rgba(247,241,226,.76); font-family: "Cormorant Garamond", serif; font-size: clamp(1.22rem, 2.5vw, 1.5rem); line-height: 1.65; }
 blockquote { margin: 2.4rem 0; padding: 2rem clamp(1rem, 5vw, 3rem); border-block: 1px solid rgba(239,201,120,.18); color: #fff1c9; font-family: "Cormorant Garamond", serif; font-size: clamp(1.7rem, 4vw, 2.45rem); line-height: 1.3; }
 .room__closing { margin-top: 3.5rem !important; color: var(--gold-soft) !important; font-size: clamp(1.6rem, 3vw, 2.1rem) !important; }
+
+.room-nav {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transform: translateX(-50%);
+  padding: .55rem .7rem;
+  border: 1px solid rgba(239,201,120,.2);
+  border-radius: 999px;
+  background: rgba(4,7,22,.74);
+  backdrop-filter: blur(14px);
+}
+
+.room-nav__direction,
+.room-nav__dot {
+  border: 1px solid rgba(239,201,120,.2);
+  background: transparent;
+  color: rgba(255,239,198,.82);
+  cursor: pointer;
+}
+
+.room-nav__direction {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+}
+
+.room-nav__direction:disabled { opacity: .25; cursor: default; }
+.room-nav__progress { display: flex; gap: .45rem; }
+.room-nav__dot { width: .52rem; height: .52rem; padding: 0; border-radius: 50%; }
+.room-nav__dot.is-active { background: var(--gold); box-shadow: 0 0 12px rgba(239,201,120,.8); }
 
 .gate-toast {
   position: fixed;
@@ -337,13 +399,41 @@ blockquote { margin: 2.4rem 0; padding: 2rem clamp(1rem, 5vw, 3rem); border-bloc
     cursor: pointer;
   }
   .mobile-gate-nav__button:active,
-  .mobile-gate-nav__button:focus-visible {
+  .mobile-gate-nav__button:focus-visible,
+  .mobile-gate-nav__button.is-active {
     border-color: rgba(255,236,185,.65);
     background: rgba(239,201,120,.12);
     outline: none;
   }
-  .gate-toast { bottom: 6.4rem; }
+  .gate-focus {
+    position: absolute;
+    z-index: 7;
+    left: 50%;
+    bottom: 6.25rem;
+    display: block;
+    width: min(82%, 390px);
+    transform: translate(-50%, 14px);
+    padding: .75rem 1rem;
+    border: 1px solid rgba(239,201,120,.25);
+    border-radius: 1.4rem;
+    background: rgba(4,7,22,.78);
+    backdrop-filter: blur(16px);
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .45s ease, transform .45s ease, visibility .45s ease;
+  }
+  .gate-focus.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .gate-focus__number { margin: 0; color: rgba(239,201,120,.7); font-size: .63rem; letter-spacing: .18em; text-transform: uppercase; }
+  .gate-focus__title { margin: .2rem 0 .55rem; color: #ffe8ad; font-size: 1.25rem; letter-spacing: .03em; }
+  .gate-focus__enter { padding: .48rem .9rem; border: 1px solid rgba(239,201,120,.32); border-radius: 999px; background: rgba(239,201,120,.08); color: #f8e5b7; font-size: .72rem; }
+  .gate-focus__enter:disabled { opacity: .55; }
+  .gate-toast { bottom: 9.5rem; }
   .room__back { position: absolute; }
+  .room__content { width: min(88%, 620px); padding-top: 7.3rem; padding-bottom: 7rem; }
+  .room__content h2 { font-size: clamp(2.4rem, 12vw, 4rem); }
+  .room__content > p:not(.eyebrow):not(.room__lead):not(.room__chamber) { font-size: 1.16rem; }
+  .room-nav { bottom: .8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
