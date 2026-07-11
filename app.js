@@ -18,10 +18,22 @@ const templeVisual = document.getElementById("templeVisual");
 const gatesRoot = document.getElementById("gates");
 const templeImage = templeVisual.querySelector("img");
 const mobileGateNav = document.getElementById("mobileGateNav");
+const gateFocus = document.getElementById("gateFocus");
+const gateFocusNumber = document.getElementById("gateFocusNumber");
+const gateFocusTitle = document.getElementById("gateFocusTitle");
+const gateFocusEnter = document.getElementById("gateFocusEnter");
 const gateway = document.getElementById("gateway");
 const innerRoom = document.getElementById("innerRoom");
 const backButton = document.getElementById("backButton");
+const previousRoom = document.getElementById("previousRoom");
+const nextRoom = document.getElementById("nextRoom");
+const roomProgress = document.getElementById("roomProgress");
+const roomSections = [...document.querySelectorAll("[data-room]")];
 const toast = document.getElementById("gateToast");
+
+let selectedGateIndex = null;
+let activeRoomIndex = 0;
+let mobileImagePosition = 0.5;
 let toastTimer;
 
 gates.forEach((gate, index) => {
@@ -32,7 +44,7 @@ gates.forEach((gate, index) => {
   button.dataset.roman = gate.roman;
   button.setAttribute("aria-label", `${gate.roman}. ${gate.title}`);
   button.title = gate.title;
-  button.addEventListener("click", () => selectGate(index, button));
+  button.addEventListener("click", () => handleGateChoice(index));
   gatesRoot.appendChild(button);
 
   const navButton = document.createElement("button");
@@ -40,11 +52,24 @@ gates.forEach((gate, index) => {
   navButton.className = "mobile-gate-nav__button";
   navButton.textContent = gate.roman;
   navButton.setAttribute("aria-label", `${gate.roman}. ${gate.title}`);
-  navButton.addEventListener("click", () => selectGate(index, button));
+  navButton.addEventListener("click", () => focusGate(index));
   mobileGateNav.appendChild(navButton);
 });
 
-function positionGatesOnRenderedImage() {
+roomSections.forEach((_, index) => {
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.className = "room-nav__dot";
+  dot.setAttribute("aria-label", `Открыть комнату ${index + 1}`);
+  dot.addEventListener("click", () => showRoom(index));
+  roomProgress.appendChild(dot);
+});
+
+function isMobileTemple() {
+  return window.matchMedia("(max-width: 720px)").matches;
+}
+
+function renderedImageMetrics() {
   const viewportWidth = temple.clientWidth;
   const viewportHeight = temple.clientHeight;
   const imageWidth = templeImage.naturalWidth || 1672;
@@ -52,50 +77,91 @@ function positionGatesOnRenderedImage() {
   const scale = Math.max(viewportWidth / imageWidth, viewportHeight / imageHeight);
   const renderedWidth = imageWidth * scale;
   const renderedHeight = imageHeight * scale;
-  const offsetX = (viewportWidth - renderedWidth) / 2;
-  const offsetY = (viewportHeight - renderedHeight) / 2;
-  const gateWidth = renderedWidth * 0.041;
-  const gateHeight = renderedHeight * 0.32;
-  const gateTop = offsetY + renderedHeight * 0.325;
+  const horizontalOverflow = viewportWidth - renderedWidth;
+  const offsetX = horizontalOverflow * (isMobileTemple() ? mobileImagePosition : 0.5);
+  return {
+    viewportWidth,
+    viewportHeight,
+    renderedWidth,
+    renderedHeight,
+    offsetX,
+    offsetY: (viewportHeight - renderedHeight) / 2
+  };
+}
+
+function positionGatesOnRenderedImage() {
+  const metrics = renderedImageMetrics();
+  const gateWidth = metrics.renderedWidth * 0.041;
+  const gateHeight = metrics.renderedHeight * 0.32;
+  const gateTop = metrics.offsetY + metrics.renderedHeight * 0.325;
 
   document.querySelectorAll(".gate").forEach((button, index) => {
-    const centerX = offsetX + renderedWidth * (gates[index].x / 100);
-    const leftEdge = centerX - gateWidth / 2;
-    const rightEdge = centerX + gateWidth / 2;
-    const visible = rightEdge > 2 && leftEdge < viewportWidth - 2;
-
+    const centerX = metrics.offsetX + metrics.renderedWidth * (gates[index].x / 100);
+    const visible = centerX + gateWidth / 2 > 2 && centerX - gateWidth / 2 < metrics.viewportWidth - 2;
     button.style.left = `${centerX}px`;
     button.style.top = `${gateTop}px`;
     button.style.width = `${gateWidth}px`;
     button.style.height = `${gateHeight}px`;
     button.classList.toggle("is-outside-view", !visible);
+    button.classList.toggle("is-active", index === selectedGateIndex);
     button.tabIndex = visible ? 0 : -1;
   });
 }
 
-if (templeImage.complete) {
-  positionGatesOnRenderedImage();
-} else {
-  templeImage.addEventListener("load", positionGatesOnRenderedImage, { once: true });
+function imagePositionForGate(index) {
+  const metrics = renderedImageMetrics();
+  const overflow = metrics.viewportWidth - metrics.renderedWidth;
+  if (overflow === 0) return 0.5;
+  const desiredOffset = metrics.viewportWidth / 2 - metrics.renderedWidth * (gates[index].x / 100);
+  return Math.min(1, Math.max(0, desiredOffset / overflow));
 }
 
-window.addEventListener("resize", positionGatesOnRenderedImage);
-window.addEventListener("orientationchange", () => window.setTimeout(positionGatesOnRenderedImage, 120));
+function focusGate(index) {
+  selectedGateIndex = index;
+  if (isMobileTemple()) {
+    mobileImagePosition = imagePositionForGate(index);
+    templeImage.style.objectPosition = `${mobileImagePosition * 100}% center`;
+    window.setTimeout(positionGatesOnRenderedImage, 30);
+    window.setTimeout(positionGatesOnRenderedImage, 950);
+  }
 
-function selectGate(index, button) {
-  document.querySelectorAll(".gate").forEach((item) => item.classList.remove("is-active"));
-  button.classList.add("is-active");
+  document.querySelectorAll(".mobile-gate-nav__button").forEach((button, buttonIndex) => {
+    button.classList.toggle("is-active", buttonIndex === index);
+    button.setAttribute("aria-current", buttonIndex === index ? "true" : "false");
+  });
+  positionGatesOnRenderedImage();
 
-  if (index !== 0) {
-    showToast(`${gates[index].title} · пространство пробуждается`);
+  gateFocusNumber.textContent = `${gates[index].roman} · Врата`;
+  gateFocusTitle.textContent = gates[index].title.replace("Врата ", "");
+  gateFocusEnter.textContent = index === 0 ? "Войти во Врата" : "Пространство пробуждается";
+  gateFocusEnter.disabled = index !== 0;
+  gateFocus.classList.add("is-visible");
+  gateFocus.setAttribute("aria-hidden", "false");
+}
+
+function handleGateChoice(index) {
+  if (isMobileTemple() && selectedGateIndex !== index) {
+    focusGate(index);
+    return;
+  }
+  focusGate(index);
+  enterSelectedGate();
+}
+
+function enterSelectedGate() {
+  if (selectedGateIndex === null) return;
+  if (selectedGateIndex !== 0) {
+    showToast(`${gates[selectedGateIndex].title} · пространство пробуждается`);
     return;
   }
 
+  const button = document.querySelectorAll(".gate")[selectedGateIndex];
   const gateCenterX = Number.parseFloat(button.style.left) || temple.clientWidth / 2;
   const gateCenterY = (Number.parseFloat(button.style.top) || temple.clientHeight / 2) + (Number.parseFloat(button.style.height) || 0) / 2;
   templeVisual.style.transformOrigin = `${gateCenterX}px ${gateCenterY}px`;
   templeVisual.style.setProperty("--zoom-transform", "scale(3.8)");
   temple.classList.add("is-entering");
+  showRoom(0, false);
 
   window.setTimeout(() => gateway.classList.add("is-open"), 720);
   window.setTimeout(() => {
@@ -106,6 +172,28 @@ function selectGate(index, button) {
   window.setTimeout(() => gateway.classList.remove("is-open"), 1850);
 }
 
+function showRoom(index, animate = true) {
+  activeRoomIndex = Math.min(roomSections.length - 1, Math.max(0, index));
+  if (animate) gateway.classList.add("is-open");
+
+  window.setTimeout(() => {
+    roomSections.forEach((section, sectionIndex) => {
+      const active = sectionIndex === activeRoomIndex;
+      section.classList.toggle("room__content--active", active);
+      section.setAttribute("aria-hidden", active ? "false" : "true");
+    });
+    document.querySelectorAll(".room-nav__dot").forEach((dot, dotIndex) => {
+      dot.classList.toggle("is-active", dotIndex === activeRoomIndex);
+      dot.setAttribute("aria-current", dotIndex === activeRoomIndex ? "step" : "false");
+    });
+    previousRoom.disabled = activeRoomIndex === 0;
+    nextRoom.disabled = activeRoomIndex === roomSections.length - 1;
+    innerRoom.scrollTo({ top: 0, behavior: "auto" });
+  }, animate ? 360 : 0);
+
+  if (animate) window.setTimeout(() => gateway.classList.remove("is-open"), 850);
+}
+
 function returnToTemple() {
   gateway.classList.add("is-open");
   window.setTimeout(() => {
@@ -114,7 +202,7 @@ function returnToTemple() {
     temple.classList.remove("is-hidden", "is-entering");
     templeVisual.style.removeProperty("--zoom-transform");
     templeVisual.style.transformOrigin = "50% 50%";
-    document.querySelectorAll(".gate").forEach((item) => item.classList.remove("is-active"));
+    positionGatesOnRenderedImage();
   }, 520);
   window.setTimeout(() => gateway.classList.remove("is-open"), 1200);
 }
@@ -126,7 +214,25 @@ function showToast(message) {
   toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2300);
 }
 
+function resetResponsiveTemple() {
+  if (!isMobileTemple()) {
+    mobileImagePosition = 0.5;
+    templeImage.style.objectPosition = "center";
+  }
+  positionGatesOnRenderedImage();
+}
+
+if (templeImage.complete) positionGatesOnRenderedImage();
+else templeImage.addEventListener("load", positionGatesOnRenderedImage, { once: true });
+
+gateFocusEnter.addEventListener("click", enterSelectedGate);
 backButton.addEventListener("click", returnToTemple);
+previousRoom.addEventListener("click", () => showRoom(activeRoomIndex - 1));
+nextRoom.addEventListener("click", () => showRoom(activeRoomIndex + 1));
+window.addEventListener("resize", resetResponsiveTemple);
+window.addEventListener("orientationchange", () => window.setTimeout(resetResponsiveTemple, 120));
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && innerRoom.classList.contains("is-visible")) returnToTemple();
 });
+
+showRoom(0, false);
