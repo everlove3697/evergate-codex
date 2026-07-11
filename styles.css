@@ -111,9 +111,6 @@ h1 {
 
 .gate {
   position: absolute;
-  top: 32%;
-  width: clamp(28px, 5.3vw, 96px);
-  height: clamp(138px, 34vh, 360px);
   transform: translateX(-50%);
   border: 1px solid transparent;
   border-radius: 50% 50% 12px 12px / 18% 18% 8px 8px;
@@ -122,6 +119,11 @@ h1 {
   outline: 0;
   transition: border-color 400ms ease, box-shadow 500ms ease, background 500ms ease, transform 500ms ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+.gate.is-outside-view {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .gate::before {
@@ -168,6 +170,8 @@ h1 {
   text-align: center;
   pointer-events: none;
 }
+
+.mobile-gate-nav { display: none; }
 
 .temple__invitation p {
   margin: .65rem 0 0;
@@ -298,8 +302,47 @@ blockquote { margin: 2.4rem 0; padding: 2rem clamp(1rem, 5vw, 3rem); border-bloc
 @media (max-width: 720px) {
   .temple__visual img { object-position: center; }
   .temple__header { padding-top: 1.75rem; }
-  .gate { top: 35%; height: 31vh; min-height: 126px; }
-  .temple__invitation { bottom: 1rem; }
+  .gate::after { bottom: -1.8rem; }
+  .temple__invitation { bottom: .55rem; }
+  .temple__invitation .invitation__line { display: none; }
+  .temple__invitation p { font-size: .8rem; }
+  .mobile-gate-nav {
+    position: absolute;
+    z-index: 8;
+    left: 50%;
+    bottom: 2.55rem;
+    display: flex;
+    width: min(92%, 520px);
+    transform: translateX(-50%);
+    overflow-x: auto;
+    gap: .3rem;
+    padding: .42rem;
+    border: 1px solid rgba(239,201,120,.2);
+    border-radius: 999px;
+    background: rgba(4,7,22,.72);
+    backdrop-filter: blur(14px);
+    scrollbar-width: none;
+  }
+  .mobile-gate-nav::-webkit-scrollbar { display: none; }
+  .mobile-gate-nav__button {
+    flex: 0 0 2.35rem;
+    width: 2.35rem;
+    height: 2.35rem;
+    border: 1px solid rgba(239,201,120,.15);
+    border-radius: 50%;
+    background: rgba(255,255,255,.025);
+    color: rgba(255,236,185,.82);
+    font-family: "Cormorant Garamond", serif;
+    font-size: .76rem;
+    cursor: pointer;
+  }
+  .mobile-gate-nav__button:active,
+  .mobile-gate-nav__button:focus-visible {
+    border-color: rgba(255,236,185,.65);
+    background: rgba(239,201,120,.12);
+    outline: none;
+  }
+  .gate-toast { bottom: 6.4rem; }
   .room__back { position: absolute; }
 }
 
